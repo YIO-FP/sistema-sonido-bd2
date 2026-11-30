@@ -1,0 +1,16 @@
+{% extends 'admin/base.html' %}{% block titulo %}{{ p.nombre }}{% endblock %}{% block contenido %}
+<div class="top"><h1>{{ p.nombre }}</h1><a class="btn sec" href="{{ url_for('admin.paquetes') }}">Volver a paquetes</a></div>
+<form class="box" method="post" action="{{ url_for('admin.paquete_guardar', id_paquete=p.id_paquete) }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="row"><div class="f"><label>Nombre</label><input name="nombre" value="{{ p.nombre }}" required maxlength="100"></div>
+<div class="f"><label>Precio base (Bs)</label><input name="precio_base" inputmode="decimal" value="{{ '%.2f'|format(p.precio_base) }}" required></div></div>
+<p class="muted">Suma de los equipos a precio de lista: Bs {{ '%.2f'|format(suma) }}</p>
+<div class="f"><label>Descripción</label><textarea name="descripcion" rows="3" maxlength="600">{{ p.descripcion or '' }}</textarea></div>
+<div class="f"><label>Foto del paquete</label>{% if p.id_imagen %}<img class="thumb" style="width:120px;height:80px" src="/media/{{ p.id_imagen }}?m=1" alt=""> {% endif %}<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activo" {{ 'checked' if p.activo }}> Visible en la tienda</label>
+<h2 style="margin-top:18px">Equipos incluidos <span class="muted">(pon 0 para quitar)</span></h2>
+<table>{% for d in det %}<tr><td>{{ d.nombre }}</td><td style="width:120px"><input name="cant_{{ d.id_item }}" inputmode="numeric" value="{{ d.cantidad }}" aria-label="Cantidad de {{ d.nombre }}"></td></tr>
+{% else %}<tr><td class="muted">Este paquete aún no tiene equipos.</td></tr>{% endfor %}</table>
+<div class="row" style="margin-top:12px"><div class="f"><label>Agregar equipo</label><select name="nuevo_item"><option value="">— elegir —</option>{% for i in libres %}<option value="{{ i.id_item }}">{{ i.nombre }}</option>{% endfor %}</select></div>
+<div class="f"><label>Cantidad</label><input name="nueva_cantidad" inputmode="numeric" value="1"></div></div>
+<div class="acc"><button class="btn">Guardar paquete</button>
+<button class="btn del" formaction="{{ url_for('admin.paquete_eliminar', id_paquete=p.id_paquete) }}" formnovalidate data-confirm="¿Eliminar este paquete?">Eliminar paquete</button></div></form>{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'admin/base.html' %}{% block titulo %}Tarifas y servicios{% endblock %}{% block contenido %}
+<div class="top"><h1>Tarifas y servicios</h1></div>
+<p class="muted">Aquí registras cuánto cobras por transporte e instalación según la distancia o la ubicación, y los servicios adicionales. Luego los aplicas en cada cotización. Estos precios no se muestran en la tienda: se comunican al cliente en su proforma.</p>
+
+<div class="box"><h2>Tarifas de transporte e instalación</h2>
+<div class="fila f-tar cab"><span>Tipo</span><span>Nombre o zona</span><span>Desde km</span><span>Hasta km</span><span>Monto (Bs)</span><span>Activa</span><span></span></div>
+{% for r in tarifas %}<form class="fila f-tar" method="post" action="{{ url_for('admin.tarifas_guardar') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id_tarifa" value="{{ r.id_tarifa }}">
+<select name="tipo" aria-label="Tipo"><option value="transporte" {{ 'selected' if r.tipo == 'transporte' }}>Transporte</option><option value="instalacion" {{ 'selected' if r.tipo == 'instalacion' }}>Instalación</option></select>
+<input name="nombre" value="{{ r.nombre }}" maxlength="120" required aria-label="Nombre o zona">
+<input name="km_desde" inputmode="decimal" value="{{ '' if r.km_desde is none else r.km_desde }}" aria-label="Desde km">
+<input name="km_hasta" inputmode="decimal" value="{{ '' if r.km_hasta is none else r.km_hasta }}" aria-label="Hasta km">
+<input name="monto" inputmode="decimal" value="{{ '%.2f'|format(r.monto) }}" required aria-label="Monto">
+<input type="checkbox" name="activa" {{ 'checked' if r.activa }} aria-label="Activa">
+<div class="acc" style="margin:0"><button class="btn sm">Guardar</button><button class="btn del sm" formaction="{{ url_for('admin.tarifas_eliminar', ident=r.id_tarifa) }}" data-confirm="¿Eliminar esta tarifa?">Eliminar</button></div></form>
+{% else %}<p class="muted">Todavía no registraste tarifas. Agrega la primera abajo.</p>{% endfor %}
+<form method="post" action="{{ url_for('admin.tarifas_guardar') }}" style="margin-top:18px"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><h2>Nueva tarifa</h2>
+<div class="row"><div class="f"><label>Tipo</label><select name="tipo"><option value="transporte">Transporte</option><option value="instalacion">Instalación</option></select></div>
+<div class="f"><label>Nombre o zona</label><input name="nombre" maxlength="120" required placeholder="Ej. Hasta 20 km desde Comarapa"></div>
+<div class="f"><label>Desde km</label><input name="km_desde" inputmode="decimal"></div><div class="f"><label>Hasta km</label><input name="km_hasta" inputmode="decimal"></div>
+<div class="f"><label>Monto (Bs)</label><input name="monto" inputmode="decimal" required></div></div><button class="btn">Agregar tarifa</button></form></div>
+
+<div class="box"><h2>Servicios adicionales</h2>
+<div class="fila f-ser cab"><span>Servicio</span><span>Descripción</span><span>Precio (Bs)</span><span>Activo</span><span></span></div>
+{% for r in servicios %}<form class="fila f-ser" method="post" action="{{ url_for('admin.servicios_guardar') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id_servicio" value="{{ r.id_servicio }}">
+<input name="nombre" value="{{ r.nombre }}" maxlength="120" required aria-label="Servicio"><input name="descripcion" value="{{ r.descripcion }}" maxlength="300" aria-label="Descripción">
+<input name="precio" inputmode="decimal" value="{{ '%.2f'|format(r.precio) }}" required aria-label="Precio"><input type="checkbox" name="activo" {{ 'checked' if r.activo }} aria-label="Activo">
+<div class="acc" style="margin:0"><button class="btn sm">Guardar</button><button class="btn del sm" formaction="{{ url_for('admin.servicios_eliminar', ident=r.id_servicio) }}" data-confirm="¿Eliminar este servicio?">Eliminar</button></div></form>
+{% else %}<p class="muted">Sin servicios adicionales registrados.</p>{% endfor %}
+<form method="post" action="{{ url_for('admin.servicios_guardar') }}" style="margin-top:18px"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><h2>Nuevo servicio</h2>
+<div class="row"><div class="f"><label>Servicio</label><input name="nombre" maxlength="120" required></div><div class="f"><label>Descripción (opcional)</label><input name="descripcion" maxlength="300"></div>
+<div class="f"><label>Precio (Bs)</label><input name="precio" inputmode="decimal" required></div></div><button class="btn">Agregar servicio</button></form></div>
+{% endblock %}

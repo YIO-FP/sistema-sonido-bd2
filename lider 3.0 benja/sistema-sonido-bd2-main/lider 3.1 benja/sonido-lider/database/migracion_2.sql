@@ -1,0 +1,2 @@
+-- Archivo histórico SQLite de V3. No ejecutar en PostgreSQL.
+-- Para PostgreSQL, el esquema completo y consolidado está en schema_postgresql.sql.

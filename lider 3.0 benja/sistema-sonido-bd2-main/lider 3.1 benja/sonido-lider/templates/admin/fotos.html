@@ -1,0 +1,17 @@
+{% extends 'admin/base.html' %}{% block titulo %}Galería{% endblock %}{% block contenido %}
+<div class="top"><h1>Galería de eventos</h1><a class="btn sec" href="/#galeria" target="_blank" rel="noopener">Ver en la página principal</a></div>
+<form class="box" method="post" action="{{ url_for('admin.fotos_subir') }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<h2>Subir fotos</h2><div class="row"><div class="f"><label for="ff">Fotos (JPG, PNG o WebP; puedes elegir varias)</label><input id="ff" type="file" name="fotos" accept="image/jpeg,image/png,image/webp" multiple required></div>
+<div class="f"><label for="ft">Título (opcional)</label><input id="ft" name="titulo" maxlength="100"></div></div>
+<button class="btn">Publicar fotos</button> <span class="muted">Se optimizan solas para que la página cargue rápido.</span></form>
+{% for f in fotos %}<form class="box foto" method="post" action="{{ url_for('admin.fotos_guardar', id_foto=f.id_foto) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<img src="/media/{{ f.id_imagen }}?m=1" alt="{{ f.titulo or 'Foto' }}" loading="lazy">
+<div><div class="f"><label>Título</label><input name="titulo" value="{{ f.titulo }}" maxlength="100"></div>
+<div class="f"><label>Descripción</label><input name="descripcion" value="{{ f.descripcion }}" maxlength="300"></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activa" {{ 'checked' if f.activa }}> Visible en la página principal</label>
+<div class="acc"><button class="btn sm">Guardar</button>
+<button class="btn sec sm" formaction="{{ url_for('admin.fotos_mover', id_foto=f.id_foto) }}" name="dir" value="arriba" formnovalidate>Subir</button>
+<button class="btn sec sm" formaction="{{ url_for('admin.fotos_mover', id_foto=f.id_foto) }}" name="dir" value="abajo" formnovalidate>Bajar</button>
+<button class="btn del sm" formaction="{{ url_for('admin.fotos_eliminar', id_foto=f.id_foto) }}" formnovalidate data-confirm="¿Eliminar esta foto?">Eliminar</button></div></div></form>
+{% else %}<div class="box"><p class="muted">No hay fotos todavía. Sube la primera arriba y aparecerá debajo del inicio de la página principal.</p></div>{% endfor %}
+{% endblock %}

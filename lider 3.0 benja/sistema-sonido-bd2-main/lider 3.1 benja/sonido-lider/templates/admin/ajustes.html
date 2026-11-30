@@ -1,0 +1,10 @@
+{% extends 'admin/base.html' %}{% block titulo %}Datos de contacto{% endblock %}{% block contenido %}
+<div class="top"><h1>Datos de contacto</h1></div>
+<form class="box" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><p class="muted">Aparecen en el pie de página de la página principal. Si dejas el correo vacío, no se muestra.</p>
+<div class="row"><div class="f"><label>Teléfono</label><input name="telefono" value="{{ cfg.telefono }}"></div>
+<div class="f"><label>WhatsApp (con código de país, solo números)</label><input name="whatsapp" value="{{ cfg.whatsapp }}"></div>
+<div class="f"><label>Correo electrónico</label><input name="email" type="email" value="{{ cfg.email }}"></div></div>
+<div class="row"><div class="f"><label>Ubicación</label><input name="ubicacion" value="{{ cfg.ubicacion }}"></div>
+<div class="f"><label>Lema</label><input name="lema" value="{{ cfg.lema }}"></div></div>
+<div class="row"><div class="f"><label>Facebook (https://…)</label><input name="facebook" value="{{ cfg.facebook }}"></div>
+<div class="f"><label>Instagram (https://…)</label><input name="instagram" value="{{ cfg.instagram }}"></div></div><button class="btn">Guardar</button></form>{% endblock %}

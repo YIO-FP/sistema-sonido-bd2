@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>{% block titulo %}Panel{% endblock %} · Sonido Líder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+<script src="{{ url_for('static', filename='admin.js') }}" defer></script></head>
+<body><div class="shell">
+<nav class="side"><div class="logo">SONIDO <b>LÍDER</b></div>
+{% for clave, texto in [('inicio','Resumen'),('cotizaciones','Cotizaciones'),('equipos','Equipos'),('categorias','Categorías'),('paquetes','Paquetes'),('tarifas','Tarifas y servicios'),('fotos','Galería')] %}
+<a class="nav {{ 'on' if pag == clave }}" href="{{ url_for('admin.' + clave if clave != 'inicio' else 'admin.inicio') }}">{{ texto }}</a>{% endfor %}
+{% if g.usuario.rol == 'admin' %}<a class="nav {{ 'on' if pag == 'ajustes' }}" href="{{ url_for('admin.ajustes') }}">Datos de contacto</a>
+<a class="nav {{ 'on' if pag == 'usuarios' }}" href="{{ url_for('admin.usuarios') }}">Usuarios</a>{% endif %}
+<a class="nav" href="/tienda" target="_blank" rel="noopener">Ver tienda</a><a class="nav" href="/" target="_blank" rel="noopener">Ver página principal</a>
+<div class="pie">{{ g.usuario.usuario }} · {{ g.usuario.rol }}
+<form method="post" action="{{ url_for('admin.salir') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn sec sm" style="margin-top:8px">Cerrar sesión</button></form></div></nav>
+<main>
+<form class="busqueda-global" method="get" action="{{ url_for('admin.buscar') }}" role="search">
+<input type="search" name="q" placeholder="Buscar equipos, categorías, paquetes, clientes o cotizaciones..." aria-label="Buscar en administración" value="{{ request.args.get('q','') }}">
+<button class="btn sec sm" type="submit">Buscar</button>
+</form>
+{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="msg {{ cat }}">{{ m }}</div>{% endfor %}
+{% block contenido %}{% endblock %}</main></div></body></html>
