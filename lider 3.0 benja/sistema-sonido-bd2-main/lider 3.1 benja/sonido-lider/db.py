@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from flask import g
 
 BASE_DIR = Path(__file__).resolve().parent
-
+DATA_DIR = BASE_DIR / "database"
 # El archivo .env está en la carpeta superior
 load_dotenv(BASE_DIR / ".env")
 
