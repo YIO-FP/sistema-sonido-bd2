@@ -1,0 +1,11 @@
+# Configuración local y credenciales
+.env
+
+# Entorno virtual y archivos compilados de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Archivos locales de la aplicación (secret.key, respaldos .dump)
+data/

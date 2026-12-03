@@ -20,6 +20,14 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.getenv("PRODUCCION") == "1"  # solo con HTTPS
 
+# Detrás de un proxy (Render, Nginx) la IP real del visitante llega en X-Forwarded-For. Sin esto, el
+# bloqueo por intentos fallidos contaría la IP del proxy y bloquearía a todos. Solo se confía en el
+# encabezado si hay proxy: en local o LAN un visitante podría falsificarlo.
+_saltos = int(os.getenv("PROXY_SALTOS", "1" if os.getenv("PRODUCCION") == "1" else "0"))
+if _saltos > 0:
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=_saltos, x_proto=1)
+
 
 def _clave_secreta():
     """SECRET_KEY del entorno; si no existe, se genera una vez y se guarda en data/ (fuera de git)."""
