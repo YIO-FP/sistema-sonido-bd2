@@ -1,0 +1,7 @@
+{% extends 'admin/base.html' %}{% block titulo %}Cotizaciones{% endblock %}{% block contenido %}
+<div class="top"><h1>Cotizaciones</h1>
+<form method="get" style="display:flex;gap:8px"><select name="estado" aria-label="Filtrar por estado"><option value="">Todas</option>{% for k, v in ESTADOS.items() %}<option value="{{ k }}" {{ 'selected' if k == estado }}>{{ v }}</option>{% endfor %}</select><button class="btn sec">Filtrar</button></form></div>
+<div class="box tw"><table><tr><th>N.º</th><th>Cliente</th><th>Evento</th><th>Fecha</th><th>Total cotizado</th><th>Estado</th></tr>
+{% for c in lista %}<tr><td><a href="{{ url_for('admin.cotizacion', id_cot=c.id_cotizacion) }}">#{{ c.id_cotizacion }}</a></td><td>{{ c.nombre_completo }}<br><span class="muted">{{ c.telefono }}</span></td>
+<td>{{ c.tipo_evento or '—' }}<br><span class="muted">{{ c.direccion_evento }}</span></td><td>{{ c.fecha_evento }}</td><td>Bs {{ '%.2f'|format(c.total_estimado) }}{% if c.pendientes %}<br><span class="tag pendiente">Parcial · por cotizar</span>{% endif %}</td><td><span class="tag {{ c.estado }}">{{ ESTADOS[c.estado] }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No hay cotizaciones con este filtro.</td></tr>{% endfor %}</table></div>{% endblock %}

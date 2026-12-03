@@ -1,0 +1,70 @@
+{% extends 'admin/base.html' %}{% block titulo %}Cotización #{{ c.id_cotizacion }}{% endblock %}{% block contenido %}
+{% set t = c.totales %}
+<div class="top"><h1>Cotización #{{ c.id_cotizacion }}</h1>
+<div class="acc"><a class="btn sec" href="{{ url_for('admin.cotizaciones') }}">Volver a la lista</a>
+<a class="btn" href="{{ url_for('admin.cotizacion_pdf', id_cot=c.id_cotizacion) }}" target="_blank" rel="noopener">Ver proforma PDF</a>
+<a class="btn sec" href="{{ wa }}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div>
+
+{% if c.completa %}
+<div class="msg ok"><b>Cotización completa.</b> Todos los conceptos incluidos tienen monto. Total general cotizado: <b>{{ bs(t.general) }}</b>.</div>
+{% else %}
+<div class="msg error"><b>Cotización parcial, no es un precio final.</b> Falta cotizar: {{ pendientes_txt }}. Esos costos no están sumados en el total.</div>
+{% endif %}
+
+<div class="grid2"><div class="box"><h2>Cliente y evento</h2>
+<p><b>{{ c.nombre_completo }}</b><br>{{ c.telefono }}</p>
+<p>Fecha del evento: <b>{{ c.fecha_evento }}</b>{% if c.hora_inicio %} · {{ c.hora_inicio }}{% if c.hora_fin %} a {{ c.hora_fin }}{% endif %}{% endif %}<br>
+Dirección: {{ c.direccion_evento }}<br>Localidad o comunidad: <b>{{ c.localidad or '—' }}</b><br>Referencia: {{ c.referencia_lugar or '—' }}<br>
+Montaje e instalación: <b>{{ MONTAJE[c.montaje] }}</b><br>Tipo: {{ c.tipo_evento or '—' }}<br>Solicitada: {{ c.fecha_solicitud }}</p>
+{% if c.observaciones %}<p><span class="muted">Observaciones del cliente</span><br>{{ c.observaciones }}</p>{% endif %}
+{% if enlace %}<p class="muted">Enlace privado de la proforma del cliente:<br><a href="{{ enlace }}" target="_blank" rel="noopener">{{ enlace }}</a></p>{% endif %}</div>
+
+<form class="box" method="post" action="{{ url_for('admin.cotizacion_guardar', id_cot=c.id_cotizacion) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<h2>Gestión</h2><div class="f"><label>Estado</label><select name="estado">{% for k, v in ESTADOS.items() %}<option value="{{ k }}" {{ 'selected' if k == c.estado }}>{{ v }}</option>{% endfor %}</select></div>
+<p class="muted">«Cotizada» y «Aprobada» solo se pueden marcar cuando no queda ningún costo por cotizar. El total se calcula solo con los equipos y los conceptos de abajo.</p>
+<div class="f"><label>Notas internas</label><textarea name="notas_admin" rows="3" maxlength="2000">{{ c.notas_admin or '' }}</textarea></div>
+<div class="f"><label>Anotar en el historial (opcional)</label><input name="nota" maxlength="500"></div><button class="btn">Guardar cambios</button></form></div>
+
+<div class="box tw"><h2>1. Precio de equipos y paquetes</h2><table><tr><th>Descripción</th><th>Cant.</th><th>Precio unitario</th><th>Subtotal</th></tr>
+{% for p in c.paquetes %}<tr><td><b>{{ p.nombre }}</b> (paquete)<br><span class="muted">{{ p.contenido }}</span></td><td>{{ p.cantidad }}</td><td>{{ bs(p.precio_unitario) }}</td><td>{{ bs(p.subtotal) }}</td></tr>{% endfor %}
+{% for d in c.equipos %}<tr><td>{{ d.nombre }}</td><td>{{ d.cantidad }}</td><td>{{ bs(d.precio_unitario) }}</td><td>{{ bs(d.subtotal) }}</td></tr>{% endfor %}
+<tr><td colspan="3"><b>Subtotal de equipos y paquetes</b></td><td><b>{{ bs(t.equipos) }}</b></td></tr></table></div>
+
+<form class="box tw" method="post" action="{{ url_for('admin.conceptos_guardar', id_cot=c.id_cotizacion) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="top" style="margin-bottom:8px"><h2 style="margin:0">2. Transporte, instalación y otros servicios</h2><button class="btn">Guardar costos</button></div>
+<p class="muted">Monto vacío = «por cotizar» (no se suma al total). Monto 0 = sin costo adicional (escríbelo en la nota). Desmarca «Incluir» para excluir un concepto de esta cotización.</p>
+<table><tr><th>Tipo</th><th>Concepto</th><th style="width:130px">Monto (Bs)</th><th>Nota para el cliente</th><th>Incluir</th><th></th></tr>
+{% for k in c.conceptos %}<tr><td><span class="tag">{{ TIPOS[k.tipo] }}</span></td>
+<td><input name="desc_{{ k.id_concepto }}" value="{{ k.descripcion }}" maxlength="200" aria-label="Concepto"></td>
+<td><input name="monto_{{ k.id_concepto }}" inputmode="decimal" placeholder="por cotizar" value="{{ '' if k.monto is none else '%.2f'|format(k.monto) }}" aria-label="Monto"></td>
+<td><input name="nota_{{ k.id_concepto }}" maxlength="300" value="{{ k.nota }}" placeholder="p. ej. Sin costo adicional por promoción" aria-label="Nota"></td>
+<td><input type="checkbox" name="inc_{{ k.id_concepto }}" {{ 'checked' if k.incluido }} aria-label="Incluir"></td>
+<td><button class="btn del sm" formaction="{{ url_for('admin.conceptos_eliminar', id_cot=c.id_cotizacion, id_concepto=k.id_concepto) }}" data-confirm="¿Quitar este concepto de la cotización?">Quitar</button></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No hay conceptos. Agrega transporte o instalación abajo.</td></tr>{% endfor %}</table></form>
+
+<div class="grid2">
+<form class="box" method="post" action="{{ url_for('admin.conceptos_agregar', id_cot=c.id_cotizacion) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<h2>Aplicar tarifa o servicio registrado</h2>
+<div class="f"><label>Tarifa o servicio</label><select name="origen" required><option value="">Elige…</option>
+{% if tarifas %}<optgroup label="Tarifas por distancia o ubicación">{% for r in tarifas %}<option value="t:{{ r.id_tarifa }}">{{ TIPOS[r.tipo] }} · {{ r.nombre }} · {{ bs(r.monto) }}</option>{% endfor %}</optgroup>{% endif %}
+{% if servicios %}<optgroup label="Servicios adicionales">{% for r in servicios %}<option value="s:{{ r.id_servicio }}">{{ r.nombre }} · {{ bs(r.precio) }}</option>{% endfor %}</optgroup>{% endif %}</select></div>
+<button class="btn sec">Agregar a la cotización</button>
+<p class="muted">Las tarifas y los servicios se administran en <a href="{{ url_for('admin.tarifas') }}">Tarifas y servicios</a>.</p></form>
+
+<form class="box" method="post" action="{{ url_for('admin.conceptos_agregar', id_cot=c.id_cotizacion) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<h2>Agregar otro concepto</h2>
+<div class="row"><div class="f"><label>Tipo</label><select name="tipo">{% for k, v in TIPOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+<div class="f"><label>Monto (Bs, vacío = por cotizar)</label><input name="monto" inputmode="decimal"></div></div>
+<div class="f"><label>Descripción</label><input name="descripcion" maxlength="200" required></div>
+<div class="f"><label>Nota para el cliente (opcional)</label><input name="nota" maxlength="300"></div><button class="btn sec">Agregar</button></form></div>
+
+<div class="box"><h2>Total final antes de enviar la proforma</h2>
+<table>
+<tr><td>Precio de equipos y paquetes</td><td style="text-align:right">{{ bs(t.equipos) }}</td></tr>
+<tr><td>Costo de transporte</td><td style="text-align:right">{{ bs(t.transporte) }}{% for k in c.conceptos if k.tipo == 'transporte' and k.pendiente %} <span class="tag pendiente">por cotizar</span>{% endfor %}</td></tr>
+<tr><td>Costo de instalación y montaje</td><td style="text-align:right">{{ bs(t.instalacion) }}{% for k in c.conceptos if k.tipo == 'instalacion' and k.pendiente %} <span class="tag pendiente">por cotizar</span>{% endfor %}</td></tr>
+<tr><td>Otros servicios adicionales</td><td style="text-align:right">{{ bs(t.otro) }}{% for k in c.conceptos if k.tipo == 'otro' and k.pendiente %} <span class="tag pendiente">por cotizar</span>{% endfor %}</td></tr>
+<tr><td><b>Total general cotizado{{ '' if c.completa else ' (parcial)' }}</b></td><td style="text-align:right"><b>{{ bs(t.general) }}</b></td></tr></table>
+{% if not c.completa %}<p class="muted">No se presenta como precio final: aún hay costos por cotizar que no están sumados.</p>{% endif %}</div>
+
+<div class="box"><h2>Historial</h2>{% for h in hist %}<p>{{ h.fecha }} · <b>{{ h.usuario }}</b><br>{{ h.detalle }}</p>{% endfor %}</div>{% endblock %}

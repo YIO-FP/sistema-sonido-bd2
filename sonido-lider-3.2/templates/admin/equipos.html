@@ -1,0 +1,32 @@
+{% extends 'admin/base.html' %}{% block titulo %}Equipos{% endblock %}{% block contenido %}
+<div class="top"><h1>Equipos e inventario</h1></div>
+<div class="grid2">
+<form class="box" method="post" action="{{ url_for('admin.equipos_nuevo') }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<h2>Registrar equipo</h2>
+<div class="f"><label>Nombre</label><input name="nombre" required maxlength="120"></div>
+<div class="row"><div class="f"><label>Categoría</label><select name="id_categoria">{% for c in cats %}<option value="{{ c.id_categoria }}">{{ c.nombre }}</option>{% endfor %}</select></div>
+<div class="f"><label>Precio (Bs)</label><input name="precio_unitario" inputmode="decimal" value="0" required></div>
+<div class="f"><label>Cantidad total</label><input name="stock_disponible" inputmode="numeric" value="1" required></div>
+<div class="f"><label>Dañados / fuera de servicio</label><input name="stock_danado" inputmode="numeric" value="0"></div></div>
+<div class="f"><label>Descripción y características</label><textarea name="descripcion" rows="2" maxlength="500"></textarea></div>
+<div class="f"><label>Foto</label><input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activo" checked> Visible en la tienda</label><br><button class="btn">Registrar</button></form>
+<div class="box"><h2>Administrar categorías</h2>
+<p class="muted">Crea, edita y elimina categorías desde su propio módulo.</p>
+<a class="btn sec" href="{{ url_for('admin.categorias') }}">Abrir categorías</a>
+<p class="muted" style="margin-top:14px">Categorías actuales: {% for c in cats %}{{ c.nombre }}{{ '; ' if not loop.last }}{% endfor %}</p></div></div>
+{% for i in items %}<form class="box" method="post" action="{{ url_for('admin.equipos_guardar', id_item=i.id_item) }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="foto"><div>{% if i.id_imagen %}<img src="/media/{{ i.id_imagen }}?m=1" alt="" loading="lazy">{% else %}<div class="muted">Sin foto</div>{% endif %}
+<div class="f" style="margin-top:8px"><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" aria-label="Cambiar foto"></div>
+{% if i.id_imagen %}<label style="display:flex;gap:6px"><input type="checkbox" name="quitar_foto"> Quitar foto</label>{% endif %}</div>
+<div><div class="row"><div class="f"><label>Nombre</label><input name="nombre" value="{{ i.nombre }}" required maxlength="120"></div>
+<div class="f"><label>Categoría</label><select name="id_categoria">{% for c in cats %}<option value="{{ c.id_categoria }}" {{ 'selected' if c.id_categoria == i.id_categoria }}>{{ c.nombre }}</option>{% endfor %}</select></div></div>
+<div class="row"><div class="f"><label>Precio (Bs)</label><input name="precio_unitario" inputmode="decimal" value="{{ '%.2f'|format(i.precio_unitario) }}" required></div>
+<div class="f"><label>Cantidad total</label><input name="stock_disponible" inputmode="numeric" value="{{ i.stock_disponible }}" required></div>
+<div class="f"><label>Dañados</label><input name="stock_danado" inputmode="numeric" value="{{ i.stock_danado }}"></div>
+<div class="f"><label>Disponibles ahora</label><input value="{{ i.stock_disponible - i.stock_danado }}" disabled></div></div>
+<div class="f"><label>Descripción</label><textarea name="descripcion" rows="2" maxlength="500">{{ i.descripcion or '' }}</textarea></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activo" {{ 'checked' if i.activo }}> Visible en la tienda</label>
+<div class="acc"><button class="btn sm">Guardar</button>
+<button class="btn del sm" formaction="{{ url_for('admin.equipos_eliminar', id_item=i.id_item) }}" formnovalidate data-confirm="¿Eliminar este equipo? Si está en paquetes o cotizaciones solo se ocultará.">Eliminar</button></div></div></div></form>
+{% endfor %}{% endblock %}

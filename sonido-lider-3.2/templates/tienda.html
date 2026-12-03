@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07040d">
+<title>Sonido Líder | Tienda de equipos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07040d;--bg2:#0d0919;--card:#130c22;--card2:#1a1130;
+  --pink:#ff1e8c;--pink-soft:#ff6fbf;--violet:#8b3bff;--blue:#2f5bff;
+  --ice:#f3eefc;--muted:#a79bc9;--muted2:#7b6f99;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);
+  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;
+  --display:'Bebas Neue',sans-serif;--body:'Manrope',system-ui,sans-serif;--mono:'Space Mono',monospace;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ice);font-family:var(--body);min-height:100vh;line-height:1.5;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(255,30,140,.14),transparent 60%),radial-gradient(700px 500px at -10% 20%,rgba(47,91,255,.12),transparent 60%);
+  background-attachment:fixed}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.02em;line-height:1}
+p{color:var(--muted)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.shop>*,.co>*,.side>*{min-width:0}
+.hidden{display:none!important}
+.mono{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--pink-soft);outline-offset:2px}
+
+/* Barra superior */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,4,13,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:16px;height:68px}
+.brand{display:flex;flex-direction:column;line-height:1;flex-shrink:0}
+.brand b{font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.04em}
+.brand b span{color:var(--pink)}
+.brand small{font:10px var(--mono);letter-spacing:.14em;color:var(--muted2);margin-top:3px}
+.search{flex:1;max-width:520px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted2)}
+.search input{width:100%;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 16px 0 44px}
+.search input::placeholder{color:var(--muted2)}
+.top-actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;transition:.2s}
+.icon-btn:hover{border-color:var(--line2)}
+.cart-btn{background:linear-gradient(135deg,var(--pink),var(--violet));border-color:transparent;color:#fff}
+.cart-btn .count{background:#fff;color:#1a0a2e;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 6px}
+.cart-btn .total{font-family:var(--mono);font-size:13px}
+
+/* Pestañas */
+.tabs{display:flex;gap:6px;padding:18px 0 4px;overflow-x:auto}
+.tab{padding:10px 20px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+.tab.on{background:var(--ice);color:#150a26}
+.tab:not(.on):hover{border-color:var(--line2);color:var(--ice)}
+.tab em{font-style:normal;font:11px var(--mono);margin-left:6px;opacity:.7}
+
+/* Cuadrícula tienda */
+.shop{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding:20px 0 90px;align-items:start}
+.side{position:sticky;top:88px;display:grid;gap:22px}
+.side h4{font:11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--pink-soft);margin-bottom:10px}
+.cat-list{display:grid;gap:4px}
+.cat{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600;color:var(--muted)}
+.cat:hover{background:var(--card)}
+.cat.on{background:var(--card2);color:#fff;box-shadow:inset 3px 0 0 var(--pink)}
+.cat small{font:11px var(--mono);color:var(--muted2)}
+.field{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.field select,.field input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;color:var(--ice);width:100%}
+.field textarea{border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;color:var(--ice);width:100%;font:inherit;resize:vertical}
+.field input[type=date]{color-scheme:dark}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--pink);width:18px;height:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font:26px var(--display);letter-spacing:.03em}
+.stat span{font-size:11px;color:var(--muted2)}
+
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.head h2{font-size:38px}
+.head p{font-size:14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.thumb{position:relative;overflow:hidden}.thumb img.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.thumb .badge{z-index:2}.ppic{width:100%;height:160px;object-fit:cover;border-radius:10px;display:block}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.2s}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.card.in{border-color:var(--pink)}
+.thumb{height:96px;display:grid;place-items:center;position:relative;color:rgba(255,255,255,.9)}
+.thumb svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.t0{background:linear-gradient(135deg,#ff1e8c33,#8b3bff33)}
+.t1{background:linear-gradient(135deg,#2f5bff33,#8b3bff33)}
+.t2{background:linear-gradient(135deg,#fbbf2433,#ff1e8c33)}
+.t3{background:linear-gradient(135deg,#34d39933,#2f5bff33)}
+.t4{background:linear-gradient(135deg,#8b3bff33,#07040d)}
+.badge{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;border-radius:999px;padding:3px 10px;background:rgba(0,0,0,.55)}
+.badge.ok{color:var(--ok)}.badge.low{color:var(--warn)}.badge.out{color:var(--bad)}
+.cbody{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tag{font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--pink-soft)}
+.card h3{font:22px/1.05 var(--display);letter-spacing:.02em}
+.desc{font-size:13px;flex:1}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.price{font:700 18px var(--body)}
+.price small{display:block;font:11px var(--mono);color:var(--muted2);font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-ghost{border:1px solid var(--line2)}
+.btn-ghost:hover{background:var(--card2)}
+.btn-white{background:var(--ice);color:#150a26}
+.btn-wa{background:#25d366;color:#04230f}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn.block{width:100%}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:12px;height:42px}
+.stepper button{width:38px;height:100%;font-size:18px;border-radius:12px}
+.stepper button:hover{background:var(--card2)}
+.stepper span{min-width:28px;text-align:center;font-weight:800}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;border:1px dashed var(--line2);border-radius:var(--r)}
+
+/* Paquetes */
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.pack{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.pack.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 0 40px rgba(255,30,140,.18)}
+.pack h3{font-size:34px}
+.pack .big{font:700 26px var(--body)}
+.pack .ref{font-size:12px;color:var(--muted2)}
+.save{display:inline-block;background:rgba(52,211,153,.12);color:var(--ok);font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.pack ul{list-style:none;display:grid;gap:6px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.pack li{display:flex;justify-content:space-between;gap:10px}
+.pack li i{font-style:normal;font-size:11px}
+.pack li i.ok{color:var(--ok)}.pack li i.bad{color:var(--bad)}
+.pack .btn{margin-top:auto}
+
+/* Cajón del carrito */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;opacity:0;pointer-events:none;transition:.25s}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg2);border-left:1px solid var(--line2);z-index:61;display:flex;flex-direction:column;transform:translateX(100%);transition:.3s}
+.drawer.on{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:30px}
+.x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);font-size:18px}
+.x:hover{background:var(--card2)}
+.lines{flex:1;overflow-y:auto;padding:6px 20px}
+.line{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.line b{font-size:14px}
+.line small{display:block;color:var(--muted2);font-size:12px}
+.line .sum{font-weight:800;text-align:right}
+.line .ctrl{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.line .stepper{height:34px}.line .stepper button{width:32px}
+.rm{font-size:12px;color:var(--bad);font-weight:600}
+.dfoot{padding:18px 20px;border-top:1px solid var(--line);display:grid;gap:12px;background:var(--card)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row.big{font-size:20px;font-weight:800}
+.row.big span:last-child{color:var(--pink-soft)}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,30,140,.08);border:1px solid rgba(255,30,140,.3);border-radius:12px;padding:10px 12px;font-size:13px;margin:12px 20px 0}
+.chip button{font-size:12px;text-decoration:underline;color:var(--muted)}
+.link{font-size:12px;color:var(--bad);font-weight:600;text-decoration:underline}
+
+/* Checkout */
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-weight:600;font-size:14px;margin:22px 0 6px}
+.back:hover{color:#fff}
+.steps{display:flex;gap:10px;margin:10px 0 26px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--muted2)}
+.step i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);font:700 13px var(--mono)}
+.step.on{color:#fff}.step.on i{background:var(--pink);border-color:var(--pink)}
+.step.done i{background:var(--ok);border-color:var(--ok);color:#04230f}
+.step+.step::before{content:'';width:32px;height:1px;background:var(--line2);margin-right:0}
+.co{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start;padding-bottom:90px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.panel h2{font-size:32px;margin-bottom:6px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.form .full{grid-column:1/-1}
+.form input{height:48px}
+.sticky{position:sticky;top:88px}
+.mini{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mini span:first-child{color:var(--muted)}
+.review{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;font-size:14px;margin:16px 0;padding:16px;background:var(--bg2);border-radius:14px}
+.review dt{color:var(--muted2)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.note{font-size:12px;color:var(--muted2);margin-top:14px}
+
+/* Aviso transporte e instalación */
+.noinc{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.08);border-radius:14px;padding:16px 18px;margin:16px 0}
+.noinc h3{font:22px var(--display);letter-spacing:.04em;color:var(--warn);margin-bottom:6px}
+.noinc p{font-size:13px;color:var(--ice)}.noinc ul{margin:8px 0 8px 20px;font-size:13px;color:var(--ice);display:grid;gap:2px}
+.noinc.compacto{margin:12px 20px 0;padding:12px 14px}.noinc.compacto h3{font-size:18px}
+.xnote{font-size:12px;color:var(--muted2)}
+.mini small{color:var(--muted2);font-size:11px;display:block}
+.pend{color:var(--warn);font-weight:700}
+/* Comprobante */
+.receipt{max-width:720px;margin:40px auto 90px;background:var(--card);border:1px solid rgba(52,211,153,.35);border-radius:24px;padding:36px}
+.receipt h2{font-size:48px;margin:8px 0}
+.okmark{display:inline-flex;gap:8px;align-items:center;color:var(--ok);font:700 12px var(--mono);letter-spacing:.14em}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0;padding:18px 0;border-block:1px solid var(--line)}
+.meta small{color:var(--muted2);font-size:12px}
+.meta b{display:block;font-size:22px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+
+/* Modal historial */
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.65)}
+.modal>div{background:var(--bg2);border:1px solid var(--line2);border-radius:20px;width:min(560px,100%);max-height:80vh;overflow:auto;padding:22px}
+.hist{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.hist summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px;list-style:none}
+.hist p{font-size:13px;margin-top:8px}
+
+/* Barra móvil */
+.mbar{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ice);color:#150a26;font-weight:700;font-size:14px;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.wa{position:fixed;right:18px;bottom:20px;z-index:50;width:52px;height:52px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+footer{border-top:1px solid var(--line);padding:28px 0 100px;color:var(--muted2);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a:hover{color:#fff}
+
+@media(max-width:960px){
+  .shop{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .side .cats,.side .stats{grid-column:1/-1}
+  .cat-list{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .cat{white-space:nowrap;border:1px solid var(--line)}
+  .stats{display:none}
+  .co{grid-template-columns:minmax(0,1fr)}
+  .sticky{position:static}
+}
+@media(max-width:640px){
+  .topbar .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:10px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .cart-btn .total,.icon-btn .lbl{display:none}
+  .form{grid-template-columns:1fr}
+  .head h2{font-size:32px}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .mbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:45;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,var(--pink),var(--violet));font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .mbar.hidden{display:none!important}
+  .wa{bottom:84px;right:12px;width:46px;height:46px}
+  .receipt{padding:22px}
+  .meta{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .topbar,.tabs,footer,.wa,.mbar,.toast,.actions,#view-shop,#view-checkout{display:none!important}
+  .receipt{border:0;margin:0;max-width:none;background:#fff;color:#000}
+  .receipt p,.receipt small,.mini span{color:#333!important}
+  .mini{border-color:#ccc}
+}
+</style>
+</head>
+<body>
+{% macro noinc(compacto=False) %}
+<section class="noinc{{ ' compacto' if compacto }}" aria-label="{{ no_incluidos.titulo }}">
+  <h3>{{ no_incluidos.titulo }}</h3>
+  {% if compacto %}<p>No incluye transporte, traslado del personal, ida al evento, montaje, desmontaje ni instalación. Se cotizan aparte según la ubicación.</p>
+  {% else %}<p>{{ no_incluidos.intro }}</p>
+  <ul>{% for x in no_incluidos.lista %}<li>{{ x }}</li>{% endfor %}</ul>
+  <p>{{ no_incluidos.aparte }}</p>{% endif %}
+</section>
+{% endmacro %}
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="#" class="brand" data-act="home"><b>SONIDO <span>LÍDER</span></b><small>COMARAPA · BOLIVIA</small></a>
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
+      <input id="q" type="search" placeholder="Buscar equipos: subwoofer, micrófono, tarima…" aria-label="Buscar equipos" autocomplete="off">
+    </label>
+    <div class="top-actions">
+      <a class="icon-btn" href="/" title="Volver a la página principal"><span aria-hidden="true">←</span><span class="lbl">Inicio</span></a>
+      <button class="icon-btn" data-act="history" title="Mis proformas guardadas en este dispositivo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        <span class="lbl">Mis proformas</span>
+      </button>
+      <button class="icon-btn cart-btn" data-act="open-cart" aria-label="Abrir mi pedido">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.500"/><circle cx="18" cy="20" r="1.500"/><path d="M2 3h3l2.600 12.400a2 2 0 0 0 2 1.600h7.800a2 2 0 0 0 2-1.500L21 8H6"/></svg>
+        <span class="count" id="c-count">0</span><span class="total" id="c-total">Bs 0,00</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ VISTA: TIENDA ============ -->
+<main id="view-shop" class="wrap">
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab on" data-tab="equipos">Equipos<em id="n-items">0</em></button>
+    <button class="tab" data-tab="paquetes">Paquetes<em id="n-packs">0</em></button>
+  </nav>
+
+  {{ noinc() }}
+  <div class="shop">
+    <aside class="side" id="filters">
+      <div class="cats">
+        <h4>Categorías</h4>
+        <div class="cat-list" id="cat-list"></div>
+      </div>
+      <label class="field">Ordenar por
+        <select id="sort">
+          <option value="cat">Categoría</option>
+          <option value="name">Nombre (A–Z)</option>
+          <option value="asc">Precio: menor a mayor</option>
+          <option value="desc">Precio: mayor a menor</option>
+        </select>
+      </label>
+      <div class="field" style="align-content:end">
+        <label class="check"><input type="checkbox" id="only-av" checked> Solo con stock</label>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="s-cats">—</b><span>Categorías</span></div>
+        <div class="stat"><b id="s-items">—</b><span>Equipos</span></div>
+        <div class="stat"><b id="s-units">—</b><span>Unidades</span></div>
+        <div class="stat"><b id="s-packs">—</b><span>Paquetes</span></div>
+      </div>
+    </aside>
+
+    <section>
+      <div id="sec-equipos">
+        <div class="head"><div><h2 id="eq-title">Todo el catálogo</h2><p id="eq-sub"></p></div></div>
+        <div class="grid" id="item-grid"></div>
+      </div>
+      <div id="sec-paquetes" class="hidden">
+        <div class="head"><div><h2>Paquetes listos</h2><p>Cada paquete tiene un precio exacto. Agrégalo a tu pedido y, si quieres, suma equipos sueltos. Transporte e instalación se cotizan aparte.</p></div></div>
+        <div class="pack-grid" id="pack-grid"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ============ VISTA: FINALIZAR ============ -->
+<main id="view-checkout" class="wrap hidden">
+  <button class="back" data-act="back-shop">← Seguir eligiendo equipos</button>
+  <h1 style="font-size:52px">Finalizar solicitud</h1>
+  <div class="steps" id="steps">
+    <div class="step on" data-s="1"><i>1</i>Revisar pedido</div>
+    <div class="step" data-s="2"><i>2</i>Datos del evento</div>
+    <div class="step" data-s="3"><i>3</i>Confirmar</div>
+  </div>
+  <div class="co">
+    <div class="panel">
+      <div class="sp" data-p="1">
+        <h2>Tu pedido</h2><p>Ajusta cantidades o quita equipos antes de continuar.</p>
+        <div id="co-lines" style="margin-top:8px"></div>
+        <div class="nav"><span></span><button class="btn btn-primary" data-act="next">Continuar</button></div>
+      </div>
+      <div class="sp hidden" data-p="2">
+        <h2>Datos del evento</h2><p>Con esto preparamos tu proforma y calculamos transporte e instalación.</p>
+        <form id="form" class="form" novalidate>
+          <label class="field">Nombre completo<input required name="nombre_completo" maxlength="150" autocomplete="name" placeholder="Tu nombre"></label>
+          <label class="field">Teléfono / WhatsApp<input required name="telefono" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ej. 70000000"></label>
+          <label class="field">Fecha del evento<input required type="date" name="fecha_evento"></label>
+          <label class="field">Hora de inicio<input required type="time" name="hora_inicio"></label>
+          <label class="field">Hora de finalización (aproximada)<input type="time" name="hora_fin"></label>
+          <label class="field">Tipo de evento<input name="tipo_evento" maxlength="80" placeholder="Boda, cumpleaños, campeonato…"></label>
+          <label class="field full">Dirección o ubicación del evento<input required name="direccion_evento" maxlength="255" autocomplete="street-address" placeholder="Calle, plaza, salón, cancha…"></label>
+          <label class="field">Localidad o comunidad<input required name="localidad" maxlength="120" placeholder="Ej. Comarapa, Pampa Grande…"></label>
+          <label class="field">Referencia del lugar<input required name="referencia_lugar" maxlength="255" placeholder="Ej. frente a la iglesia, camino a…"></label>
+          <label class="field full">¿Necesitas montaje e instalación?<select required name="montaje"><option value="">Elige una opción…</option>{% for k, v in montaje.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+          <label class="field full">Observaciones<textarea name="observaciones" maxlength="1000" rows="2" placeholder="Condiciones de acceso, detalles del lugar, pedidos especiales"></textarea></label>
+          <p class="xnote full">Con la ubicación, la distancia y las condiciones de acceso calculamos el transporte y la instalación, y te los comunicamos antes de confirmar.</p>
+        </form>
+        <div class="nav"><button class="btn btn-ghost" data-act="prev">Atrás</button><button class="btn btn-primary" data-act="next">Revisar y confirmar</button></div>
+      </div>
+      <div class="sp hidden" data-p="3">
+        <h2>Confirmar solicitud</h2><p>Revisa que todo esté correcto.</p>
+        <dl class="review" id="review"></dl>
+        <div id="co-final"></div>
+        {{ noinc() }}
+        <p class="note">Al enviar se genera tu <b>proforma en PDF</b> y podrás enviar la solicitud por WhatsApp. <b>No se paga en esta página</b>: el pago se coordina después de que Sonido Líder revise tu solicitud y la proforma.</p>
+        <div class="nav"><button class="btn btn-ghost" data-act="prev">Atrás</button><button class="btn btn-primary" id="submit" data-act="submit">Generar proforma</button></div>
+      </div>
+    </div>
+    <aside class="panel sticky">
+      <h3 style="font-size:26px;margin-bottom:8px">Resumen</h3>
+      <div id="co-mini"></div>
+      <div class="row big" style="margin-top:14px"><span>Equipos y paquetes</span><span id="co-total">Bs 0,00</span></div>
+      <div class="mini"><span>Transporte</span><b class="pend">Por cotizar</b></div>
+      <div class="mini"><span>Instalación y montaje</span><b class="pend" id="co-inst">Por cotizar</b></div>
+      <p class="note" id="co-pack">Este subtotal no incluye transporte ni instalación. Se calculan según la ubicación y se te comunican antes de confirmar.</p>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ VISTA: COMPROBANTE ============ -->
+<main id="view-receipt" class="wrap hidden">
+  <section class="receipt">
+    <div class="okmark">● SOLICITUD RECIBIDA</div>
+    <h2>Proforma generada</h2>
+    <p>Descarga tu proforma en PDF y envía tu solicitud por WhatsApp. Sonido Líder la revisará, calculará transporte e instalación según tu ubicación y te comunicará esos costos antes de confirmar la contratación.</p>
+    <div class="meta">
+      <div><small>Número de cotización</small><b id="r-id"></b></div>
+      <div><small>Subtotal de equipos y paquetes</small><b id="r-total" style="color:var(--pink-soft)"></b></div>
+      <div><small>Fecha del evento</small><b id="r-date" style="font-size:16px"></b></div>
+      <div><small>Lugar</small><b id="r-addr" style="font-size:16px"></b></div>
+    </div>
+    <div id="r-lines"></div>
+    <div class="mini"><span>Transporte</span><b class="pend">Por cotizar</b></div>
+    <div class="mini"><span>Instalación y montaje</span><b class="pend" id="r-inst">Por cotizar</b></div>
+    {{ noinc() }}
+    <div class="actions">
+      <a class="btn btn-white" id="r-pdf" target="_blank" rel="noopener">Descargar proforma PDF</a>
+      <a class="btn btn-wa" id="r-wa" target="_blank" rel="noopener">Enviar solicitud por WhatsApp</a>
+      <button class="btn btn-ghost" data-act="home">Nueva cotización</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ CARRITO ============ -->
+<div class="overlay" id="overlay" data-act="close-cart"></div>
+<aside class="drawer" id="drawer" aria-label="Mi pedido" aria-hidden="true">
+  <header><h2>Mi pedido</h2><button class="x" data-act="close-cart" aria-label="Cerrar">✕</button></header>
+  <div class="lines" id="d-lines"></div>
+  {{ noinc(True) }}
+  <div class="dfoot">
+    <div class="row"><span>Artículos</span><b id="d-units">0</b></div>
+    <div class="row big"><span>Equipos y paquetes</span><span id="d-total">Bs 0,00</span></div>
+    <div class="xnote">Transporte e instalación no incluidos: se cotizan aparte.</div>
+    <button class="btn btn-primary block" id="d-go" data-act="checkout">Continuar con la solicitud</button>
+    <button class="link" data-act="clear" style="justify-self:center">Vaciar pedido</button>
+  </div>
+</aside>
+
+<div class="mbar hidden" id="mbar" data-act="open-cart"><span id="mb-count">0 equipos</span><span id="mb-total">Bs 0,00</span></div>
+<div id="modal-root"></div>
+<div class="toast" id="toast" role="status"></div>
+<a class="wa" href="https://wa.me/{{ cfg.whatsapp }}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" title="Escríbenos por WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#04230f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.500a8.400 8.400 0 0 1-8.500 8.500 8.400 8.400 0 0 1-4-.9L3 21l1.900-5.500A8.400 8.400 0 1 1 21 11.500z"/><path d="M9 9a5 5 0 0 0 6 6"/></svg>
+</a>
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Sonido Líder · Comarapa, Bolivia</span>
+    <span><a href="https://wa.me/{{ cfg.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://www.facebook.com/groups/1229129664597469" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/sonido_lider_73111132" target="_blank" rel="noopener">Instagram</a></span>
+  </div>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const money = n => 'Bs ' + Number(n || 0).toLocaleString('es-BO', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const ICONS = [
+  '<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="15" r="3.500"/><circle cx="12" cy="7" r="1"/>',
+  '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+  '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.700c.6.500 1 1.300 1 2.300h6c0-1 .4-1.800 1-2.300A7 7 0 0 0 12 2z"/>',
+  '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  '<path d="M3 20h18M5 20V10h14v10M2 10l10-6 10 6"/>'
+];
+
+let categories = [], items = [], packages = [];
+let cart = new Map(), packCart = new Map();
+const MONTAJE = {{ montaje|tojson }};
+let f = {cat: 'all', q: '', sort: 'cat', onlyAv: true, tab: 'equipos'};
+let step = 1, lastReceipt = null;
+
+/* ---------- utilidades ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
+}
+const qty = id => cart.get(Number(id))?.cantidad || 0;
+const packQty = id => packCart.get(Number(id))?.cantidad || 0;
+const catIndex = id => Math.max(0, categories.findIndex(c => Number(c.id_categoria) === Number(id)));
+const cartEmpty = () => !cart.size && !packCart.size;
+const totals = () => {
+  let units = 0, total = 0;
+  for (const l of cart.values()) { units += l.cantidad; total += Number(l.precio_unitario) * l.cantidad; }
+  for (const l of packCart.values()) { units += l.cantidad; total += Number(l.precio_base) * l.cantidad; }
+  return {units, total};
+};
+/* Unidades de un equipo que ya consumen los paquetes del pedido (salvo uno) */
+function usedByPacks(itemId, exceptPack) {
+  let n = 0;
+  for (const l of packCart.values()) {
+    if (Number(l.id_paquete) === Number(exceptPack)) continue;
+    const c = l.items.find(x => Number(x.id_item) === Number(itemId));
+    if (c) n += Number(c.cantidad) * l.cantidad;
+  }
+  return n;
+}
+/* Cuántos de este paquete se pueden pedir según el stock que queda */
+function maxPack(pack) {
+  let max = Infinity;
+  for (const c of pack.items) {
+    const item = items.find(i => Number(i.id_item) === Number(c.id_item));
+    if (!item) return 0;
+    const libre = Number(item.stock_disponible) - qty(c.id_item) - usedByPacks(c.id_item, pack.id_paquete);
+    max = Math.min(max, Math.floor(libre / Number(c.cantidad)));
+  }
+  return Math.max(0, max === Infinity ? 0 : max);
+}
+function view(name) {
+  for (const v of ['shop', 'checkout', 'receipt']) $('#view-' + v).classList.toggle('hidden', v !== name);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  renderBadges();
+}
+const currentView = () => ['shop', 'checkout', 'receipt'].find(v => !$('#view-' + v).classList.contains('hidden'));
+
+/* ---------- carrito ---------- */
+function setQty(id, n) {
+  const item = items.find(i => Number(i.id_item) === Number(id));
+  if (!item) return;
+  n = Math.max(0, n);
+  const libre = Number(item.stock_disponible) - usedByPacks(id);
+  if (n > libre) { toast('No hay más unidades disponibles de este equipo.'); n = Math.max(0, libre); }
+  if (n) cart.set(Number(id), {...item, cantidad: n}); else cart.delete(Number(id));
+  renderAll();
+}
+function setPackQty(id, n) {
+  const pack = packages.find(p => Number(p.id_paquete) === Number(id));
+  if (!pack) return;
+  n = Math.max(0, n);
+  const max = maxPack(pack);              // stock que queda para este paquete (considera equipos sueltos y otros paquetes)
+  if (n > max) { toast('No hay stock suficiente para más unidades de este paquete.'); n = max; }
+  if (n) packCart.set(Number(id), {...pack, cantidad: n}); else packCart.delete(Number(id));
+  renderAll();
+}
+function clearCart() {
+  if (cartEmpty()) return;
+  if (!confirm('¿Quitar todo de tu pedido?')) return;
+  cart.clear(); packCart.clear(); renderAll();
+  if (currentView() === 'checkout') view('shop');
+}
+function openCart() { $('#drawer').classList.add('on'); $('#overlay').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); }
+function closeCart() { $('#drawer').classList.remove('on'); $('#overlay').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); }
+
+/* ---------- render: tienda ---------- */
+function renderFilters() {
+  const all = [{id: 'all', nombre: 'Todo el catálogo', n: items.length}, ...categories.map(c => ({id: c.id_categoria, nombre: c.nombre, n: c.total_items}))];
+  $('#cat-list').innerHTML = all.map(c =>
+    `<button class="cat ${String(f.cat) === String(c.id) ? 'on' : ''}" data-cat="${c.id}"><span>${esc(c.nombre)}</span><small>${c.n}</small></button>`).join('');
+  $('#s-cats').textContent = categories.length;
+  $('#s-items').textContent = items.length;
+  $('#s-units').textContent = categories.reduce((s, c) => s + Number(c.unidades_disponibles || 0), 0);
+  $('#s-packs').textContent = packages.length;
+  $('#n-items').textContent = items.length;
+  $('#n-packs').textContent = packages.length;
+}
+function filtered() {
+  const q = norm(f.q);
+  let list = items.filter(i =>
+    (f.cat === 'all' || String(i.id_categoria) === String(f.cat)) &&
+    (!f.onlyAv || Number(i.stock_disponible) > 0) &&
+    (!q || norm(i.nombre + ' ' + i.descripcion + ' ' + i.categoria).includes(q)));
+  const by = {
+    name: (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+    asc: (a, b) => Number(a.precio_unitario) - Number(b.precio_unitario),
+    desc: (a, b) => Number(b.precio_unitario) - Number(a.precio_unitario)
+  }[f.sort];
+  if (by) list = [...list].sort(by);
+  return list;
+}
+function itemCard(i) {
+  const stock = Number(i.stock_disponible), n = qty(i.id_item);
+  const st = stock <= 0 ? ['out', 'Agotado'] : stock <= 2 ? ['low', stock === 1 ? 'Última unidad' : `Últimas ${stock}`] : ['ok', `${stock} disponibles`];
+  const idx = catIndex(i.id_categoria) % 5;
+  const action = n
+    ? `<div class="stepper"><button data-act="dec" data-id="${i.id_item}" aria-label="Quitar uno">−</button><span>${n}</span><button data-act="inc" data-id="${i.id_item}" aria-label="Agregar uno">+</button></div>`
+    : `<button class="btn btn-primary" data-act="add" data-id="${i.id_item}" ${stock <= 0 ? 'disabled' : ''}>Agregar</button>`;
+  return `<article class="card ${n ? 'in' : ''}">
+    <div class="thumb t${idx}">${i.imagen ? `<img class="pic" src="${esc(i.imagen)}" alt="${esc(i.nombre)}" loading="lazy" decoding="async">` : `<svg viewBox="0 0 24 24">${ICONS[idx]}</svg>`}<span class="badge ${st[0]}">${st[1]}</span></div>
+    <div class="cbody"><span class="tag">${esc(i.categoria)}</span><h3>${esc(i.nombre)}</h3>
+    <p class="desc">${esc(i.descripcion || '')}</p>
+    <div class="cfoot"><div class="price">${money(i.precio_unitario)}<small>por unidad</small></div>${action}</div></div></article>`;
+}
+function renderItems() {
+  const list = filtered();
+  const cat = categories.find(c => String(c.id_categoria) === String(f.cat));
+  $('#eq-title').textContent = cat ? cat.nombre : 'Todo el catálogo';
+  $('#eq-sub').textContent = `${list.length} ${list.length === 1 ? 'equipo' : 'equipos'}${f.q ? ` para «${f.q}»` : ''}`;
+  $('#item-grid').innerHTML = list.length ? list.map(itemCard).join('')
+    : '<div class="empty"><h3 style="font-size:30px">Sin resultados</h3><p>Prueba con otra búsqueda o desactiva «Solo con stock».</p></div>';
+}
+function renderPackages() {
+  $('#pack-grid').innerHTML = packages.map(p => {
+    const n = packQty(p.id_paquete), max = maxPack(p);
+    const calc = Number(p.total_calculado), base = Number(p.precio_base), diff = calc - base;
+    const lines = p.items.map(i => {
+      const ok = Number(i.stock_disponible) >= Number(i.cantidad);
+      return `<li><span>${i.cantidad} × ${esc(i.nombre)}</span><i class="${ok ? 'ok' : 'bad'}">${ok ? 'disponible' : 'sin stock'}</i></li>`;
+    }).join('');
+    const action = n
+      ? `<div class="stepper" style="align-self:flex-start"><button data-act="pdec" data-id="${p.id_paquete}" aria-label="Quitar un paquete">−</button><span>${n}</span><button data-act="pinc" data-id="${p.id_paquete}" aria-label="Agregar un paquete">+</button></div>`
+      : `<button class="btn btn-primary" data-act="padd" data-id="${p.id_paquete}" ${max <= 0 ? 'disabled' : ''}>${max <= 0 ? 'Sin stock suficiente' : 'Agregar paquete'}</button>`;
+    return `<article class="pack ${n ? 'on' : ''}">
+      ${p.imagen ? `<img class="ppic" src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async">` : ''}
+      <div><span class="tag">${p.items.length} equipos · ${p.total_unidades} unidades</span><h3>${esc(p.nombre)}</h3></div>
+      <p style="font-size:13px">${esc(p.descripcion || 'Configuración lista para tu evento.')}</p>
+      <div><div class="big">${money(p.precio_base)}</div>
+        <div class="ref">Precio del paquete · transporte e instalación no incluidos</div>
+        ${diff > 0 ? `<span class="save" style="margin-top:6px">Ahorras ${money(diff)} frente a los equipos por separado (${money(calc)})</span>` : ''}</div>
+      <ul>${lines}</ul>
+      ${action}
+    </article>`;
+  }).join('') || '<div class="empty"><p>No hay paquetes registrados.</p></div>';
+}
+
+/* ---------- render: carrito y resumen ---------- */
+function lineHtml(l) {
+  return `<div class="line">
+    <div><b>${esc(l.nombre)}</b><small>${money(l.precio_unitario)} c/u · stock ${l.stock_disponible}</small></div>
+    <div class="sum">${money(Number(l.precio_unitario) * l.cantidad)}</div>
+    <div class="ctrl"><div class="stepper"><button data-act="dec" data-id="${l.id_item}" aria-label="Quitar uno">−</button><span>${l.cantidad}</span><button data-act="inc" data-id="${l.id_item}" aria-label="Agregar uno">+</button></div>
+    <button class="rm" data-act="rm" data-id="${l.id_item}">Quitar</button></div></div>`;
+}
+function packLineHtml(l) {
+  return `<div class="line">
+    <div><b>${esc(l.nombre)}</b><small>Paquete · ${money(l.precio_base)} c/u</small></div>
+    <div class="sum">${money(Number(l.precio_base) * l.cantidad)}</div>
+    <div class="ctrl"><div class="stepper"><button data-act="pdec" data-id="${l.id_paquete}" aria-label="Quitar un paquete">−</button><span>${l.cantidad}</span><button data-act="pinc" data-id="${l.id_paquete}" aria-label="Agregar un paquete">+</button></div>
+    <button class="rm" data-act="prm" data-id="${l.id_paquete}">Quitar</button></div></div>`;
+}
+const miniLine = (cant, nombre, unit, sub) =>
+  `<div class="mini"><span>${cant} × ${esc(nombre)}<small>${money(unit)} c/u</small></span><b>${money(sub)}</b></div>`;
+function orderMini() {
+  return [...packCart.values()].map(l => miniLine(l.cantidad, l.nombre + ' (paquete)', l.precio_base, Number(l.precio_base) * l.cantidad)).join('')
+       + [...cart.values()].map(l => miniLine(l.cantidad, l.nombre, l.precio_unitario, Number(l.precio_unitario) * l.cantidad)).join('');
+}
+function renderBadges() {
+  const {units, total} = totals();
+  $('#c-count').textContent = units;
+  $('#c-total').textContent = money(total);
+  $('#mb-count').textContent = `Mi pedido · ${units} ${units === 1 ? 'artículo' : 'artículos'}`;
+  $('#mb-total').textContent = money(total);
+  $('#mbar').classList.toggle('hidden', !units || currentView() !== 'shop');
+}
+function renderCart() {
+  const {units, total} = totals();
+  $('#d-lines').innerHTML = !cartEmpty()
+    ? [...packCart.values()].map(packLineHtml).join('') + [...cart.values()].map(lineHtml).join('')
+    : '<div style="padding:50px 10px;text-align:center"><h3 style="font-size:28px;margin-bottom:8px">Tu pedido está vacío</h3><p style="font-size:14px">Agrega equipos del catálogo o elige un paquete.</p></div>';
+  $('#d-units').textContent = units;
+  $('#d-total').textContent = money(total);
+  $('#d-go').disabled = cartEmpty();
+  renderCheckout();
+  renderBadges();
+}
+function renderCheckout() {
+  const {total} = totals();
+  $('#co-lines').innerHTML = !cartEmpty()
+    ? [...packCart.values()].map(packLineHtml).join('') + [...cart.values()].map(lineHtml).join('')
+    : '<p style="padding:30px 0">Tu pedido está vacío.</p>';
+  $('#co-mini').innerHTML = orderMini();
+  $('#co-total').textContent = money(total);
+  const m = document.querySelector('[name="montaje"]');
+  $('#co-inst').textContent = m && m.value === 'no' ? 'No solicitado' : 'Por cotizar';
+  $('#co-inst').classList.toggle('pend', !(m && m.value === 'no'));
+  if (step === 3) fillReview();
+}
+function renderAll() { renderFilters(); renderItems(); renderPackages(); renderCart(); }
+
+/* ---------- finalizar ---------- */
+function goStep(n) {
+  step = n;
+  $$('.sp').forEach(p => p.classList.toggle('hidden', Number(p.dataset.p) !== n));
+  $$('.step').forEach(s => { const i = Number(s.dataset.s); s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); s.querySelector('i').textContent = i < n ? '✓' : i; });
+  if (n === 3) fillReview();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function formData() { return Object.fromEntries(new FormData($('#form'))); }
+function horario(d) { return d.hora_inicio ? d.hora_inicio + (d.hora_fin ? ' a ' + d.hora_fin : '') : '—'; }
+function fillReview() {
+  const d = formData();
+  $('#review').innerHTML = `<dt>Nombre</dt><dd>${esc(d.nombre_completo)}</dd><dt>Teléfono</dt><dd>${esc(d.telefono)}</dd>
+    <dt>Fecha y horario</dt><dd>${esc(d.fecha_evento)} · ${esc(horario(d))}</dd><dt>Dirección</dt><dd>${esc(d.direccion_evento)}</dd>
+    <dt>Localidad</dt><dd>${esc(d.localidad)}</dd><dt>Referencia</dt><dd>${esc(d.referencia_lugar)}</dd>
+    <dt>Montaje e instalación</dt><dd>${esc(MONTAJE[d.montaje] || '—')}</dd>`;
+  $('#co-final').innerHTML = orderMini()
+    + `<div class="mini"><span><b>Subtotal de equipos y paquetes</b></span><b>${money(totals().total)}</b></div>`
+    + `<div class="mini"><span>Transporte</span><b class="pend">Por cotizar</b></div>`
+    + `<div class="mini"><span>Instalación y montaje</span><b class="${d.montaje === 'no' ? '' : 'pend'}">${d.montaje === 'no' ? 'No solicitado' : 'Por cotizar'}</b></div>`;
+}
+function startCheckout() {
+  if (cartEmpty()) { toast('Agrega al menos un equipo o paquete.'); return; }
+  closeCart(); goStep(1); view('checkout');
+}
+function next() {
+  if (cartEmpty()) { toast('Tu pedido está vacío.'); return; }
+  if (step === 2) {
+    const form = $('#form');
+    if (!form.reportValidity()) return;
+    const d = formData();
+    if (!d.nombre_completo.trim() || !d.direccion_evento.trim() || !d.localidad.trim() || !d.referencia_lugar.trim()) { toast('Completa todos los datos del evento.'); return; }
+  }
+  goStep(Math.min(3, step + 1));
+}
+async function submitQuote() {
+  if (cartEmpty()) return;
+  const btn = $('#submit'), d = formData();
+  const payload = {...d,
+    items: [...cart.values()].map(l => ({id_item: l.id_item, cantidad: l.cantidad})),
+    paquetes: [...packCart.values()].map(l => ({id_paquete: l.id_paquete, cantidad: l.cantidad}))};
+  btn.disabled = true; btn.textContent = 'Generando…';
+  try {
+    const res = await fetch('/api/cotizar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'No se pudo procesar la solicitud.');
+    const rec = {
+      id: data.id_cotizacion, total: data.total_equipos, pdf: data.pdf_url, fecha_evento: d.fecha_evento, horario: horario(d),
+      direccion: d.direccion_evento, localidad: d.localidad, montaje: d.montaje, nombre: d.nombre_completo, creada: new Date().toISOString(),
+      paquetes: [...packCart.values()].map(l => ({n: l.nombre, c: l.cantidad, p: Number(l.precio_base)})),
+      lineas: [...cart.values()].map(l => ({n: l.nombre, c: l.cantidad, p: Number(l.precio_unitario)}))
+    };
+    saveHistory(rec); showReceipt(rec);
+    cart.clear(); packCart.clear(); $('#form').reset(); renderAll();
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Generar proforma'; }
+}
+const recLines = r => [...(r.paquetes || []).map(l => ({...l, n: l.n + ' (paquete)'})), ...(r.lineas || [])];
+function showReceipt(r) {
+  $('#r-id').textContent = '#' + r.id;
+  $('#r-total').textContent = money(r.total);
+  $('#r-date').textContent = r.fecha_evento + (r.horario && r.horario !== '—' ? ' · ' + r.horario : '');
+  $('#r-addr').textContent = r.direccion + (r.localidad ? ', ' + r.localidad : '');
+  $('#r-lines').innerHTML = recLines(r).map(l => miniLine(l.c, l.n, l.p, l.p * l.c)).join('');
+  $('#r-inst').textContent = r.montaje === 'no' ? 'No solicitado' : 'Por cotizar';
+  $('#r-inst').classList.toggle('pend', r.montaje !== 'no');
+  $('#r-pdf').href = r.pdf;
+  const msg = `Hola Sonido Líder, soy ${r.nombre}. Te envío mi solicitud de cotización #${r.id} para el ${r.fecha_evento}` +
+    `${r.horario && r.horario !== '—' ? ' (' + r.horario + ')' : ''} en ${r.direccion}, ${r.localidad}. ` +
+    `Equipos y paquetes: ${money(r.total)}. Transporte e instalación: por cotizar según la ubicación. Proforma en PDF: ${r.pdf}`;
+  $('#r-wa').href = 'https://wa.me/{{ cfg.whatsapp }}?text=' + encodeURIComponent(msg);
+  view('receipt');
+}
+
+/* ---------- historial local (solo este dispositivo) ---------- */
+const HKEY = 'sonidolider_proformas';
+function readHistory() { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch { return []; } }
+function saveHistory(r) { try { localStorage.setItem(HKEY, JSON.stringify([r, ...readHistory()].slice(0, 20))); } catch {} }
+function openHistory() {
+  const h = readHistory();
+  $('#modal-root').innerHTML = `<div class="modal" data-act="close-modal"><div role="dialog" aria-label="Mis proformas">
+    <div class="row"><h2 style="font-size:32px">Mis proformas</h2><button class="x" data-act="close-modal" aria-label="Cerrar">✕</button></div>
+    <p style="font-size:13px;margin-top:6px">Guardadas solo en este dispositivo. El PDF siempre muestra el estado más reciente de tu cotización.</p>
+    ${h.length ? h.map(r => `<details class="hist"><summary><span>#${esc(r.id)} · ${esc(r.fecha_evento)}</span><span>${money(r.total)}</span></summary>
+      <p>${esc(r.direccion)}${r.localidad ? ', ' + esc(r.localidad) : ''}</p>${recLines(r).map(l => `<p>${l.c} × ${esc(l.n)} — ${money(l.p * l.c)}</p>`).join('')}
+      <p class="pend">Transporte e instalación: por cotizar</p>
+      ${r.pdf && /^https?:\/\//.test(r.pdf) ? `<p><a style="text-decoration:underline" href="${esc(r.pdf)}" target="_blank" rel="noopener">Ver proforma PDF</a></p>` : ''}</details>`).join('')
+      : '<p style="padding:30px 0;text-align:center">Aún no tienes proformas en este dispositivo.</p>'}
+    ${h.length ? '<button class="link" data-act="wipe-history" style="margin-top:16px">Borrar historial de este dispositivo</button>' : ''}
+  </div></div>`;
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const catBtn = e.target.closest('[data-cat]');
+  if (catBtn) { f.cat = catBtn.dataset.cat; setTab('equipos'); renderFilters(); renderItems(); return; }
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { setTab(tab.dataset.tab); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, id = Number(el.dataset.id);
+  if (el.classList.contains('modal') && e.target !== el) return; // clic dentro del modal
+  if (act === 'add') setQty(id, 1);
+  else if (act === 'inc') setQty(id, qty(id) + 1);
+  else if (act === 'dec') setQty(id, qty(id) - 1);
+  else if (act === 'rm') { setQty(id, 0); toast('Equipo quitado de tu pedido.'); }
+  else if (act === 'padd') { setPackQty(id, 1); openCart(); }
+  else if (act === 'pinc') setPackQty(id, packQty(id) + 1);
+  else if (act === 'pdec') setPackQty(id, packQty(id) - 1);
+  else if (act === 'prm') { setPackQty(id, 0); toast('Paquete quitado de tu pedido.'); }
+  else if (act === 'open-cart') openCart();
+  else if (act === 'close-cart') closeCart();
+  else if (act === 'clear') clearCart();
+  else if (act === 'checkout') startCheckout();
+  else if (act === 'back-shop') view('shop');
+  else if (act === 'next') next();
+  else if (act === 'prev') goStep(Math.max(1, step - 1));
+  else if (act === 'submit') submitQuote();
+  else if (act === 'history') openHistory();
+  else if (act === 'close-modal') $('#modal-root').innerHTML = '';
+  else if (act === 'wipe-history') { try { localStorage.removeItem(HKEY); } catch {} openHistory(); }
+  else if (act === 'home') { e.preventDefault(); view('shop'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCart(); $('#modal-root').innerHTML = ''; } });
+function setTab(t) {
+  f.tab = t;
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#sec-equipos').classList.toggle('hidden', t !== 'equipos');
+  $('#sec-paquetes').classList.toggle('hidden', t !== 'paquetes');
+  $('#filters').classList.toggle('hidden', t !== 'equipos');
+  document.querySelector('.shop').style.gridTemplateColumns = t === 'equipos' ? '' : 'minmax(0,1fr)';
+}
+$('#q').addEventListener('input', e => { f.q = e.target.value.trim(); setTab('equipos'); renderItems(); });
+$('#form').addEventListener('change', () => { if (step >= 2) renderCheckout(); });
+$('#sort').addEventListener('change', e => { f.sort = e.target.value; renderItems(); });
+$('#only-av').addEventListener('change', e => { f.onlyAv = e.target.checked; renderItems(); });
+
+/* ---------- arranque ---------- */
+async function api(url) {
+  let res;
+  try { res = await fetch(url); }
+  catch (e) { throw new Error('No se pudo contactar con el servidor. Revisa tu conexión.'); }
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* respuesta sin JSON */ }
+  if (!res.ok) throw new Error((data && data.error) || `El servidor respondió ${res.status} en ${url}.`);
+  return data;
+}
+function loadError(title, detail) {
+  $('#item-grid').innerHTML = `<div class="empty"><h3 style="font-size:30px">${esc(title)}</h3><p>${esc(detail)}</p><p style="margin-top:10px;font-size:13px">Diagnóstico: <a href="/health" target="_blank" rel="noopener" style="text-decoration:underline">/health</a></p></div>`;
+}
+async function init() {
+  $('#year').textContent = new Date().getFullYear();
+  const t = new Date(), local = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('[name="fecha_evento"]').min = local;
+  let cat, paq;
+  try {
+    [cat, paq] = await Promise.all([api('/api/catalogo'), api('/api/paquetes')]);
+  } catch (e) {
+    console.error(e);
+    loadError('No se pudo cargar el catálogo', e.message);
+    return;
+  }
+  try {
+    categories = cat.categorias; items = cat.items; packages = paq;
+    renderAll();
+  } catch (e) {
+    console.error(e);
+    loadError('Error al mostrar el catálogo', e.message);
+  }
+}
+init();
+</script>
+</body>
+</html>

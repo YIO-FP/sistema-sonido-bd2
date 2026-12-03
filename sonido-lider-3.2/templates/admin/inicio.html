@@ -1,0 +1,17 @@
+{% extends 'admin/base.html' %}{% block titulo %}Resumen{% endblock %}{% block contenido %}
+<div class="top"><h1>Resumen</h1></div>
+<div class="cards">
+<div class="card"><div class="n">{{ d.total }}</div><div class="l">Cotizaciones recibidas</div></div>
+<div class="card"><div class="n">{{ d.nuevas }}</div><div class="l">Solicitudes nuevas</div></div>
+<div class="card"><div class="n">{{ d.reservas }}</div><div class="l">Reservas aprobadas por venir</div></div>
+<div class="card"><div class="n">{{ d.equipos }}</div><div class="l">Equipos registrados</div></div>
+<div class="card"><div class="n">{{ d.unidades }}</div><div class="l">Unidades disponibles</div></div>
+<div class="card"><div class="n">{{ d.danados }}</div><div class="l">Unidades dañadas</div></div>
+<div class="card"><div class="n">{{ d.fotos }}</div><div class="l">Fotos en la galería</div></div></div>
+<div class="grid2"><div class="box"><h2>Próximos eventos</h2>
+{% for e in proximos %}<p><a href="{{ url_for('admin.cotizacion', id_cot=e.id_cotizacion) }}">{{ e.fecha_evento }}</a> · {{ e.nombre_completo }}<br><span class="muted">{{ e.tipo_evento or 'Evento' }} en {{ e.direccion_evento }}</span></p>
+{% else %}<p class="muted">Aún no hay eventos aprobados. Aprueba una cotización para verla aquí.</p>{% endfor %}</div>
+<div class="box"><h2>Últimas cotizaciones</h2>
+{% for r in recientes %}<p><a href="{{ url_for('admin.cotizacion', id_cot=r.id_cotizacion) }}">#{{ r.id_cotizacion }}</a> · {{ r.nombre_completo }} · <span class="tag {{ r.estado }}">{{ ESTADOS[r.estado] }}</span><br><span class="muted">Bs {{ '%.2f'|format(r.total_estimado) }}{% if r.pendientes %} · parcial, costos por cotizar{% endif %}</span></p>
+{% else %}<p class="muted">Todavía no llegan solicitudes desde la tienda.</p>{% endfor %}</div></div>
+{% endblock %}

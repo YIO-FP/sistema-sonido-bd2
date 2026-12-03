@@ -1,0 +1,29 @@
+{% extends 'admin/base.html' %}{% block titulo %}Categorías{% endblock %}{% block contenido %}
+<div class="top"><div><h1>Categorías</h1><p class="muted">Organiza los equipos del catálogo.</p></div></div>
+<div class="grid2">
+<form class="box" method="post" action="{{ url_for('admin.categorias_nueva') }}">
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<h2>Nueva categoría</h2>
+<div class="f"><label>Nombre</label><input name="nombre" maxlength="60" required placeholder="Ej. Iluminación"></div>
+<button class="btn">Crear categoría</button>
+</form>
+<div class="box"><h2>Administración segura</h2><p class="muted">No se permite eliminar categorías que todavía tengan equipos asociados. Primero cambia esos equipos a otra categoría.</p></div>
+</div>
+<div class="box">
+<h2>Categorías registradas ({{ categorias|length }})</h2>
+{% for c in categorias %}
+<div class="categoria-row">
+<form method="post" action="{{ url_for('admin.categorias_guardar', id_categoria=c.id_categoria) }}" class="categoria-edit">
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="f"><label>Categoría #{{ c.id_categoria }}</label><input name="nombre" value="{{ c.nombre }}" maxlength="60" required></div>
+<span class="muted">{{ c.equipos }} equipo(s)</span>
+<button class="btn sec sm">Guardar</button>
+</form>
+<form method="post" action="{{ url_for('admin.categorias_eliminar', id_categoria=c.id_categoria) }}" onsubmit="return confirm('¿Eliminar esta categoría? Solo se podrá si no tiene equipos asociados.')">
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<button class="btn danger sm" {% if c.equipos %}disabled title="Tiene equipos asociados"{% endif %}>Eliminar</button>
+</form>
+</div>
+{% else %}<p class="muted">Todavía no hay categorías.</p>{% endfor %}
+</div>
+{% endblock %}

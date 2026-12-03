@@ -1,0 +1,8 @@
+{% extends 'admin/base.html' %}{% block titulo %}Paquetes{% endblock %}{% block contenido %}
+<div class="top"><h1>Paquetes de sonido</h1></div>
+<form class="box" method="post" action="{{ url_for('admin.paquetes_nuevo') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="row"><div class="f"><label>Nombre del nuevo paquete</label><input name="nombre" maxlength="100" required></div></div><button class="btn">Crear paquete</button></form>
+<div class="box tw"><table><tr><th></th><th>Paquete</th><th>Precio base</th><th>Equipos</th><th>Estado</th><th></th></tr>
+{% for p in paquetes %}<tr><td>{% if p.id_imagen %}<img class="thumb" src="/media/{{ p.id_imagen }}?m=1" alt="">{% endif %}</td><td>{{ p.nombre }}</td>
+<td>Bs {{ '%.2f'|format(p.precio_base) }}</td><td>{{ p.n }}</td><td>{{ 'Visible' if p.activo else 'Oculto' }}</td>
+<td><a class="btn sec sm" href="{{ url_for('admin.paquete', id_paquete=p.id_paquete) }}">Editar</a></td></tr>{% endfor %}</table></div>{% endblock %}
